@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 248, 250, 252;
+  --foreground: 15, 23, 42;
+  --primary: 15, 23, 42;
+  --accent: 59, 130, 246;
+}
+
+body {
+  background-color: rgb(248, 250, 252);
+  color: rgb(15, 23, 42);
+}

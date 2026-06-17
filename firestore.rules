@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Lock
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'pingus@cyberbuds.in' ||
+        request.auth.token.email == 'cyberbuds.team@gmail.com' ||
+        request.auth.token.email == 'ykgupta042@gmail.com'
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Profile Rules
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if true;
+    }
+
+    // Tasks Rules
+    match /tasks/{taskId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Attendance Rules
+    match /attendance/{attendanceId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+    }
+
+    // Leave Requests Rules
+    match /leaveRequests/{requestId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Trainings Rules
+    match /trainings/{trainingId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Training Progress Rules
+    match /trainingProgress/{progressId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+    }
+
+    // Chat Channels & Messages
+    match /channels/{channelId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /channels/{channelId}/messages/{messageId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Notifications & Announcements Rules
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Certificates Rules
+    match /certificates/{certificateId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Onboarding Profiles Rules
+    match /onboardings/{onboardingId} {
+      allow read, write: if true;
+    }
+
+    // Document Profiles Rules
+    match /documentProfiles/{docType} {
+      allow read, write: if true;
+    }
+
+    // Issued Documents Rules
+    match /issuedDocuments/{docId} {
+      allow read, write: if true;
+    }
+
+    // Salaries Rules
+    match /salaries/{userId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Payslips Rules
+    match /payslips/{payslipId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Bank Accounts Rules
+    match /bankAccounts/{userId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Organization Profile Rules
+    match /organization/{orgId} {
+      allow read: if true;
+      allow write: if isSignedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'MANAGER'
+        ))
+      );
+    }
+  }
+}

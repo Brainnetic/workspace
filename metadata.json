@@ -1,0 +1,12 @@
+{
+  "name": "Cyberbuds Operations Portal",
+  "description": "An internal, secure operating portal for employee onboarding, task tracking, training compliance, certificates, and team chats for Cyberbuds Private Limited.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

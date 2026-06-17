@@ -1,0 +1,347 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with role access permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The firebase auth UID." },
+        "email": { "type": "string", "description": "The user email." },
+        "displayName": { "type": "string", "description": "Full name of the user." },
+        "photoURL": { "type": "string", "description": "Avatar URL." },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "EMPLOYEE", "INTERN"], "description": "Access control role." },
+        "department": { "type": "string", "description": "Active department." },
+        "joinDate": { "type": "string", "description": "Join timestamp." },
+        "phone": { "type": "string", "description": "Contact number." },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["uid", "email", "role", "department", "joinDate"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A progress action assignable to employee or intern.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["TODO", "IN_PROGRESS", "REVIEW", "DONE"] },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "assignedTo": { "type": "string" },
+        "assignedToName": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "status", "priority", "assignedTo", "createdBy", "dueDate", "createdAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Clock in/out records for payroll and operations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "date": { "type": "string" },
+        "clockIn": { "type": "string" },
+        "clockOut": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE", "LEAVE"] }
+      },
+      "required": ["id", "userId", "userName", "date", "clockIn", "status"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Time off submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "type": { "type": "string", "enum": ["SICK", "CASUAL", "ANNUAL", "UNPAID"] },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "userName", "startDate", "endDate", "type", "reason", "status", "createdAt"]
+    },
+    "Training": {
+      "title": "Training",
+      "description": "Educational material.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "createdAt"]
+    },
+    "TrainingProgress": {
+      "title": "TrainingProgress",
+      "description": "Module progression by user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "trainingId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "quizScore": { "type": "number" }
+      },
+      "required": ["id", "userId", "trainingId", "completed"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Team collaboration channel logs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderPhotoURL": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "channelId": { "type": "string" }
+      },
+      "required": ["id", "senderId", "senderName", "text", "createdAt", "channelId"]
+    },
+    "ChatChannel": {
+      "title": "ChatChannel",
+      "description": "A workspace channel for team general and department chat channels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "desc": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["id", "name", "desc", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Operational system messages and broadcast announcements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["INFO", "TASK", "ATTENDANCE", "TRAINING", "CHAT", "ANNOUNCEMENT"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "message", "type", "read", "createdAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Certification proof.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "issuedAt": { "type": "string" },
+        "hash": { "type": "string" }
+      },
+      "required": ["id", "userId", "userName", "courseTitle", "issuedAt", "hash"]
+    },
+    "OnboardingProfile": {
+      "title": "OnboardingProfile",
+      "description": "State model of the candidate pipeline, forms, checklist, and verification status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "stage": { "type": "string", "enum": ["APPLICANT", "SELECTED", "DOCUMENTATION_PENDING", "VERIFICATION", "OFFER_RELEASED", "JOINED", "ONBOARDING_COMPLETED"] },
+        "employmentType": { "type": "string", "enum": ["FULL_TIME", "PART_TIME", "CONTRACT", "INTERN"] },
+        "appliedDate": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "stage", "employmentType", "appliedDate"]
+    },
+    "SalaryStructure": {
+      "title": "SalaryStructure",
+      "description": "Individual monthly compensation model, allowances, variables and pf brackets.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "employmentType": { "type": "string" },
+        "ctc": { "type": "number" },
+        "basic": { "type": "number" },
+        "hra": { "type": "number" },
+        "allowances": { "type": "number" },
+        "professionalTax": { "type": "number" }
+      },
+      "required": ["userId", "ctc", "basic", "hra"]
+    },
+    "Payslip": {
+      "title": "Payslip",
+      "description": "Auto-generated monthly verified earnings breakdown card and ledger trace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "month": { "type": "string" },
+        "year": { "type": "number" },
+        "status": { "type": "string" },
+        "netPayable": { "type": "number" },
+        "verificationHash": { "type": "string" },
+        "docId": { "type": "string" }
+      },
+      "required": ["id", "userId", "month", "year", "status", "netPayable", "verificationHash"]
+    },
+    "BankAccountDetails": {
+      "title": "BankAccountDetails",
+      "description": "Safe, localized employee account storage details.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "holderName": { "type": "string" },
+        "bankName": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "ifscCode": { "type": "string" }
+      },
+      "required": ["userId", "holderName", "bankName", "accountNumber", "ifscCode"]
+    },
+    "DocumentProfile": {
+      "title": "DocumentProfile",
+      "description": "HR customizer state for a document template.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "role": { "type": "string" },
+        "department": { "type": "string" },
+        "stipend": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "mentorName": { "type": "string" },
+        "skillsAcquired": { "type": "array" },
+        "performanceScore": { "type": "string" },
+        "assignedEmail": { "type": "string" },
+        "docId": { "type": "string" },
+        "verificationHash": { "type": "string" },
+        "conduct": { "type": "string" },
+        "projectName": { "type": "string" }
+      },
+      "required": ["fullName", "role", "docId", "verificationHash"]
+    },
+    "IssuedDocument": {
+      "title": "IssuedDocument",
+      "description": "A ledger tracking log of issued HR credential documents.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string" },
+        "docType": { "type": "string" },
+        "fullName": { "type": "string" },
+        "role": { "type": "string" },
+        "issuedDate": { "type": "string" },
+        "verificationHash": { "type": "string" }
+      },
+      "required": ["docId", "docType", "fullName", "role", "issuedDate", "verificationHash"]
+    },
+    "OrganizationProfile": {
+      "title": "OrganizationProfile",
+      "description": "The custom metadata, branding and system templates of the organization.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "legalName": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "tagline": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "emailAddress": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "gstNumber": { "type": "string" },
+        "panNumber": { "type": "string" },
+        "cinNumber": { "type": "string" },
+        "address": { "type": "object" },
+        "branding": { "type": "object" },
+        "hrConfig": { "type": "object" },
+        "attendance": { "type": "object" },
+        "leave": { "type": "object" },
+        "onboarding": { "type": "object" },
+        "documents": { "type": "object" },
+        "email": { "type": "object" }
+      },
+      "required": ["companyName", "legalName"]
+    }
+  },
+  "firestore": {
+    "/organization/{orgId}": {
+      "schema": "OrganizationProfile",
+      "description": "Holds the corporate, brand, policy and templates configuration parameters."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Holds details about authenticated users and their permissions."
+    },
+    "/documentProfiles/{docType}": {
+      "schema": "DocumentProfile",
+      "description": "Stores current template customization values for each document type."
+    },
+    "/issuedDocuments/{docId}": {
+      "schema": "IssuedDocument",
+      "description": "Ledger of and log entries for issued documents."
+    },
+    "/salaries/{userId}": {
+      "schema": "SalaryStructure",
+      "description": "Defines active pay scales and CTC packages."
+    },
+    "/payslips/{payslipId}": {
+      "schema": "Payslip",
+      "description": "Holds generated monthly verified wage statements."
+    },
+    "/bankAccounts/{userId}": {
+      "schema": "BankAccountDetails",
+      "description": "Employee official payout ledger records."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Holds the action items for interns and employees."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": "Attendance",
+      "description": "Holds daily clock-in/out stamps."
+    },
+    "/leaveRequests/{requestId}": {
+      "schema": "LeaveRequest",
+      "description": "Holds leave and timesheet request tickets."
+    },
+    "/trainings/{trainingId}": {
+      "schema": "Training",
+      "description": "Curated training course materials."
+    },
+    "/trainingProgress/{progressId}": {
+      "schema": "TrainingProgress",
+      "description": "Curated path statuses of training."
+    },
+    "/channels/{channelId}": {
+      "schema": "ChatChannel",
+      "description": "Holds details about the chat channels available in the workspace."
+    },
+    "/channels/{channelId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Workspace channels group chats."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "AppNotification",
+      "description": "Broadcaster and individual app notifications."
+    },
+    "/certificates/{certificateId}": {
+      "schema": "Certificate",
+      "description": "Verified badges and credentials earned."
+    },
+    "/onboardings/{onboardingId}": {
+      "schema": "OnboardingProfile",
+      "description": "Pipeline profiles tracking candidates, forms, offer letters, and verifications."
+    }
+  }
+}
