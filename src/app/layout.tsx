@@ -9,7 +9,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Cyberbuds Portal',
+  title: 'Brainnetic Portal',
   description: 'Manage, collaborate, and train in a secure admin space.',
 };
 
