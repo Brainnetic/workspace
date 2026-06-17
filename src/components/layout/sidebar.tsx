@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useAuth } from '@/context/auth-context';
+import { useOrganization } from '@/context/organization-context';
 import { 
   LayoutDashboard, 
   KanbanSquare, 
@@ -25,6 +26,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
   const { profile } = useAuth();
+  const { orgData } = useOrganization();
 
   if (!profile) return null;
 
@@ -49,12 +51,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
     <aside className="w-64 border-r border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between h-full max-h-screen overflow-hidden">
       <div className="flex-1 py-6 px-4 overflow-y-auto min-h-0 scrollbar-thin">
         <div className="flex items-center space-x-3 px-3 mb-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white font-bold text-lg shadow-sm">
-            C
-          </div>
+          {orgData.branding.logoUrl ? (
+            <img 
+              src={orgData.branding.logoUrl} 
+              alt="Logo" 
+              className="h-10 w-10 object-contain rounded-xl bg-slate-50/50 p-1 border border-slate-100 dark:border-slate-800 dark:bg-slate-950/20" 
+            />
+          ) : (
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white font-bold text-lg shadow-sm">
+              {(orgData.companyName || "Cyberbuds").charAt(0).toUpperCase()}
+            </div>
+          )}
           <div>
-            <span className="font-bold text-base text-slate-800 dark:text-slate-100 block tracking-tight">
-              Cyberbuds
+            <span className="font-bold text-base text-slate-800 dark:text-slate-100 block tracking-tight truncate max-w-[140px]">
+              {orgData.companyName || "Cyberbuds"}
             </span>
             <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">
               Management Portal
