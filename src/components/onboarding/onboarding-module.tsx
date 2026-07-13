@@ -629,7 +629,7 @@ export const OnboardingModule: React.FC = () => {
   // IT Setup & Joining Checklist Sync
   const handleGenerateRandomPassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-    let rPass = 'Cyber@';
+    let rPass = 'BRAIN@';
     for (let i = 0; i < 6; i++) {
       rPass += chars.charAt(Math.floor(Math.random() * chars.length));
     }
