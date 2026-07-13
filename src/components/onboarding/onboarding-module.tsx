@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/auth-context';
+import { useOrganization } from '@/context/organization-context';
 import { OnboardingProfile, OnboardingStage, EmploymentType, OnboardingFormDetails, VerificationDetails, OfferDetails, JoiningChecklist, InternDetails, EmployeeDetails, OnboardingTimelineEvent } from '@/types/onboarding.types';
 import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { db } from '@/config/firebase';
@@ -245,7 +246,21 @@ const STATIC_CANDIDATES: OnboardingProfile[] = [
 
 export const OnboardingModule: React.FC = () => {
   const { profile } = useAuth();
+  const { orgData } = useOrganization();
   const [candidates, setCandidates] = useState<OnboardingProfile[]>([]);
+
+  // Compute actual corporate domain dynamically from organization profile setting
+  const emailDomain = React.useMemo(() => {
+    if (!orgData || !orgData.websiteUrl) return 'cyberbuds.in';
+    try {
+      const url = orgData.websiteUrl.trim();
+      const fullUrl = url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
+      const hostname = new URL(fullUrl).hostname;
+      return hostname.startsWith('www.') ? hostname.substring(4) : hostname;
+    } catch (e) {
+      return 'cyberbuds.in';
+    }
+  }, [orgData]);
   const [selectedCandidate, setSelectedCandidate] = useState<OnboardingProfile | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(true);
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<'info' | 'verify' | 'offer' | 'checklist' | 'specialized'>('info');
@@ -404,7 +419,9 @@ export const OnboardingModule: React.FC = () => {
     setOfferTemplate(cand.offer?.templateType || 'INTERN_STIPEND');
     setDurationMonths(cand.offer?.internshipDurationMonths || 6);
 
-    setChecklistEmail(cand.checklist?.assignedEmail || '');
+    // Default the assigned email to lowercase format based on candidate name and dynamic organization domain
+    const defaultEmail = cand.checklist?.assignedEmail || `${cand.fullName.toLowerCase().replace(/\s+/g, '.')}@${emailDomain}`;
+    setChecklistEmail(defaultEmail);
     setChecklistPassword(cand.checklist?.assignedPassword || '');
     setChecklistDevice(cand.checklist?.deviceAllocated || 'Apple MacBook Pro 14"');
     setAssignedTraining(cand.checklist?.assignedTrainingId || 'course-1');
@@ -625,7 +642,7 @@ export const OnboardingModule: React.FC = () => {
       setProvisionError("Please specify a Corporate Email Address first.");
       return;
     }
-    const finalEmail = checklistEmail.includes('@') ? checklistEmail : `${checklistEmail}@cyberbuds.in`;
+    const finalEmail = checklistEmail.includes('@') ? checklistEmail : `${checklistEmail}@${emailDomain}`;
     if (!checklistPassword || checklistPassword.length < 6) {
       setProvisionError("Please enter or generate a password of at least 6 characters.");
       return;
@@ -1864,12 +1881,15 @@ export const OnboardingModule: React.FC = () => {
                                 <input 
                                   type="text"
                                   placeholder="e.g. arjun.m"
-                                  value={checklistEmail.replace('@cyberbuds.in', '')}
-                                  onChange={(e) => setChecklistEmail(`${e.target.value.toLowerCase()}@cyberbuds.in`)}
+                                  value={checklistEmail.replace(new RegExp(`@${emailDomain}$`, 'i'), '').replace(/@cyberbuds\.in$/i, '')}
+                                  onChange={(e) => {
+                                    const username = e.target.value.toLowerCase().replace(/@.*/, '');
+                                    setChecklistEmail(username ? `${username}@${emailDomain}` : '');
+                                  }}
                                   className="flex-1 rounded-l-lg border border-r-0 border-slate-205 p-2 text-xs outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
                                 />
                                 <span className="p-2 bg-slate-100 border border-slate-205 rounded-r-lg text-xs text-slate-500 font-bold dark:bg-slate-800 dark:border-slate-800">
-                                  @cyberbuds.in
+                                  @{emailDomain}
                                 </span>
                               </div>
                             </div>
@@ -2733,7 +2753,7 @@ export const OnboardingModule: React.FC = () => {
                 Self-registration is disabled for secure corporate operations.
               </p>
               <div className="text-2xs bg-slate-50 border border-slate-200/60 p-3 rounded-lg text-slate-500 mt-2">
-                Please contact your HR Representative or Operations Lead at <strong className="text-slate-700">pingus@cyberbuds.in</strong> to confirm your workspace credentials allocation.
+                Please contact your HR Representative or Operations Lead at <strong className="text-slate-700">{orgData?.emailAddress || `pingus@${emailDomain}`}</strong> to confirm your workspace credentials allocation.
               </div>
             </div>
           )}
