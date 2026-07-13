@@ -132,21 +132,7 @@ export const LoginForm: React.FC = () => {
           </div>
 
         {/* Demo Credentials Info Box */}
-        <div className="rounded-xl border border-blue-150 bg-blue-50/40 p-4 dark:border-blue-900/40 dark:bg-blue-950/20">
-          <div className="flex items-start space-x-2.5">
-            <LockKeyhole className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
-            <div className="space-y-1">
-              <p className="text-[11px] font-bold text-blue-800 dark:text-blue-350 uppercase tracking-wide">
-                Admin Testing Access
-              </p>
-              <p className="text-[10.5px] text-blue-700 dark:text-blue-400 font-mono leading-tight">
-                Username: <span className="font-bold select-all bg-white/60 dark:bg-slate-900/40 px-1 rounded">pingus@cyberbuds.in</span>
-                <br />
-                Password: <span className="font-bold select-all bg-white/60 dark:bg-slate-900/40 px-1 rounded">Cyber@2025</span>
-              </p>
-            </div>
-          </div>
-        </div>
+      
 
         {/* Error Displays */}
         {(authError || localError) && (
